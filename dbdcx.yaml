@@ -1,0 +1,49 @@
+name: pegelonline
+title: "PEGELONLINE: German Water Levels"
+description: >
+  The water levels and other readings of the gauges on the federal waterways of Germany, from PEGELONLINE.
+version: 0.0.1
+logo:
+  light_theme: logo/light.svg
+  dark_theme: logo/dark.svg
+  monochrome: logo/monochrome.svg
+
+functions:
+  - name: pegelonline_stations
+    kind: table
+    description: "German waterway gauges and their current readings."
+    parameters: []
+
+  - name: pegelonline_measurements
+    kind: table
+    description: "German waterway gauge readings, last 31 days."
+    parameters:
+      - name: station
+        type: varchar
+      - name: timeseries
+        type: varchar
+        optional: true
+      - name: start
+        type: varchar
+        optional: true
+      - name: end
+        type: varchar
+        optional: true
+
+examples:
+  - title: "German waterway gauges and their current readings"
+    description: The first 10 rows.
+    function: pegelonline_stations
+    statements:
+      - |
+        SELECT *
+        FROM pegelonline_stations()
+        LIMIT 10
+  - title: "German waterway gauge readings, last 31 days"
+    description: The first 10 rows.
+    function: pegelonline_measurements
+    statements:
+      - |
+        SELECT *
+        FROM pegelonline_measurements('KAUB', start => 'P1D')
+        LIMIT 10

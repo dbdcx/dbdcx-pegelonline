@@ -1,0 +1,10 @@
+# Hyper knows the columns of every function. No row is asked for, so no request is sent
+query N
+SELECT count(*) FROM (SELECT * FROM pegelonline_stations() LIMIT 0)
+----
+0
+
+query N
+SELECT count(*) FROM (SELECT * FROM pegelonline_measurements('KAUB', start => 'P1D') LIMIT 0)
+----
+0
