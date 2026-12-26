@@ -20,15 +20,21 @@ functions:
     parameters:
       - name: station
         type: varchar
+        description: The uuid, the number or the short name of the gauge, from pegelonline_stations, e.g. KAUB.
       - name: timeseries
         type: varchar
         optional: true
+        description: >
+          The short name of the time series of the gauge, e.g. W for the water level or Q for the discharge. Without
+          it, W.
       - name: start
         type: timestamptz
         optional: true
+        description: The first time, at most 31 days back, e.g. now() - interval '1 day'. Without it, 31 days ago.
       - name: end
         type: timestamptz
         optional: true
+        description: The last time. Without it, now.
 
 examples:
   - title: "German waterway gauges and their current readings"
