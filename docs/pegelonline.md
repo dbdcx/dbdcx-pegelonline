@@ -66,7 +66,6 @@ SELECT * FROM pegelonline_measurements('KAUB', start => 'P1D') LIMIT 10
 Planning sends no requests: the columns are part of the extension, and wrong arguments fail there.
 
 One request returns all records.
-Records are parsed one by one.
 
 Requests are sent up to 3 times if they fail or the server answers 500, 502, 503 or 504. Events for the log of the host are
 `read`, with the `rows`, and `retry`, with the `url` and the `status`.

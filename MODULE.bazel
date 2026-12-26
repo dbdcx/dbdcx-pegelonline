@@ -43,7 +43,7 @@ crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
 
 # JSON
 crate.spec(
-    features = ["raw_value"],
+    features = ["float_roundtrip"],
     package = "serde_json",
     version = "1",
 )
