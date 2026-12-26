@@ -2,7 +2,7 @@ name: pegelonline
 title: "PEGELONLINE: German Water Levels"
 description: >
   The water levels and other readings of the gauges on the federal waterways of Germany, from PEGELONLINE.
-version: 0.0.2
+version: 0.0.3
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
