@@ -46,19 +46,19 @@ SELECT * FROM pegelonline_stations() LIMIT 10
 `pegelonline_measurements(station, timeseries => …, start => …, end => …)`: German waterway gauge readings, last 31 days.
 
 ```sql
-SELECT * FROM pegelonline_measurements('KAUB', start => 'P1D') LIMIT 10
+SELECT * FROM pegelonline_measurements('KAUB', start => now() - interval '1 day') LIMIT 10
 ```
 
 | Argument | Type | Default | |
 | --- | --- | --- | --- |
 | `station` | varchar | required | the gauge's uuid, number or short name (from pegelonline_stations), e.g. KAUB |
 | `timeseries` | varchar | W | short name of the gauge's time series: W is the water level, Q the discharge, ... |
-| `start` | varchar | P31D | ISO 8601 time, or a period before now, e.g. P1D; at most 31 days back |
-| `end` | varchar |  | ISO 8601 time; defaults to now |
+| `start` | timestamp with time zone | 31 days ago | first time, e.g. `now() - interval '1 day'`; at most 31 days back |
+| `end` | timestamp with time zone | now | last time |
 
 | Column | Type | |
 | --- | --- | --- |
-| `timestamp` | varchar | Time of the reading, ISO 8601 with offset. |
+| `timestamp` | timestamp with time zone | Time of the reading. |
 | `value` | double | The reading, in the time series' unit (cm for most water levels; see pegelonline_stations). |
 
 ## How it reads

@@ -24,10 +24,10 @@ functions:
         type: varchar
         optional: true
       - name: start
-        type: varchar
+        type: timestamptz
         optional: true
       - name: end
-        type: varchar
+        type: timestamptz
         optional: true
 
 examples:
@@ -45,5 +45,5 @@ examples:
     statements:
       - |
         SELECT *
-        FROM pegelonline_measurements('KAUB', start => 'P1D')
+        FROM pegelonline_measurements('KAUB', start => now() - interval '1 day')
         LIMIT 10

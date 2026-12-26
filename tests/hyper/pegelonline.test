@@ -5,6 +5,6 @@ SELECT count(*) FROM (SELECT * FROM pegelonline_stations() LIMIT 0)
 0
 
 query N
-SELECT count(*) FROM (SELECT * FROM pegelonline_measurements('KAUB', start => 'P1D') LIMIT 0)
+SELECT count(*) FROM (SELECT * FROM pegelonline_measurements('KAUB', start => now() - interval '1 day') LIMIT 0)
 ----
 0

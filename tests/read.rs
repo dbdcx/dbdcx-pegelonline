@@ -2,10 +2,12 @@
 //! the first two records of a real answer.
 
 use std::cell::RefCell;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use dbdcx::arrow_array::cast::AsArray;
-use dbdcx::arrow_array::{Array, RecordBatch};
+use dbdcx::arrow_array::types::{ArrowTimestampType, TimestampMicrosecondType};
+use dbdcx::arrow_array::{Array, RecordBatch, TimestampMicrosecondArray};
+use dbdcx::arrow_schema::DataType;
 use dbdcx_driver::{Argument, Call, Extension, Host, HttpRequest, HttpResponse, Kind, Output, Result};
 
 static EXTENSION: LazyLock<Extension> = LazyLock::new(|| {
@@ -52,6 +54,14 @@ fn text(text: &str) -> Argument {
     Argument::Text(text.into())
 }
 
+/// A time in UTC.
+fn time(text: &str) -> Argument {
+    let time = TimestampMicrosecondType::from_naive_datetime(text.parse().unwrap(), None);
+    Argument::Constant(Arc::new(
+        TimestampMicrosecondArray::from(vec![time]).with_timezone("Utc"),
+    ))
+}
+
 fn run(function: &str, arguments: impl Into<Vec<Argument>>, host: &dyn Host) -> Result<Output> {
     let mut call = Call::new(Kind::Table, function);
     call.arguments = arguments.into();
@@ -78,7 +88,14 @@ fn column(output: &Output, name: &str) -> Vec<String> {
             if column.is_null(row) {
                 "NULL".to_owned()
             } else {
-                column.as_string::<i32>().value(row).to_owned()
+                match column.data_type() {
+                    DataType::Timestamp(_, _) => column
+                        .as_primitive::<TimestampMicrosecondType>()
+                        .value_as_datetime(row)
+                        .unwrap()
+                        .to_string(),
+                    _ => column.as_string::<i32>().value(row).to_owned(),
+                }
             }
         };
         (0..batch.num_rows()).map(value).collect::<Vec<_>>()
@@ -127,10 +144,10 @@ fn reads_pegelonline_stations() {
 fn reads_pegelonline_measurements() {
     reads(
         "pegelonline_measurements",
-        [text("KAUB"), Argument::Null, text("P1D")],
-        "https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/",
+        [text("KAUB"), Argument::Null, time("2026-12-24T19:00:00")],
+        "https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/KAUB/W/measurements.json?start=2026-12-24T19%3A00%3A00Z",
         "pegelonline_measurements.json",
-        &[("timestamp", &["2026-12-24T20:00:00+01:00", "2026-12-24T20:15:00+01:00"])],
+        &[("timestamp", &["2026-12-24 19:00:00", "2026-12-24 19:15:00"])],
     );
 }
 
